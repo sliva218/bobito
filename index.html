@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Babito — Лето началось!</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #fff8e1; }
+    
+    .summer-banner {
+      background: linear-gradient(135deg, #ff6f00, #ff8f00, #ffab00);
+      color: white;
+      text-align: center;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      animation: sunGlow 2s ease-in-out infinite alternate;
+    }
+    .summer-banner span { font-size: 20px; }
+    @keyframes sunGlow {
+      from { box-shadow: 0 2px 8px rgba(255, 111, 0, 0.4); }
+      to { box-shadow: 0 4px 16px rgba(255, 111, 0, 0.7); }
+    }
+    
+    .header { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .header .logo { font-size: 24px; font-weight: bold; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+    .header .icons { display: flex; gap: 15px; font-size: 22px; }
+    .header .icons span { cursor: pointer; transition: transform 0.2s; z-index: 101; }
+    .header .icons span:hover { transform: scale(1.2); }
+    
+    .search-bar { padding: 10px 16px; background: white; border-bottom: 2px solid #ffe0b2; }
+    .search-bar input { width: 100%; padding: 10px 15px; border: 2px solid #ffcc80; border-radius: 30px; font-size: 16px; outline: none; background: #fffaf5; }
+    .search-bar input:focus { border-color: #ff6f00; }
+    
+    .categories { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 16px; background: white; margin-bottom: 10px; }
+    .category-item { display: flex; flex-direction: column; align-items: center; padding: 10px 6px; border-radius: 12px; background: #fff8e1; cursor: pointer; transition: all 0.3s; border: 1px solid #ffe0b2; }
+    .category-item:active { background: #ffcc80; transform: scale(0.95); }
+    .category-item .icon { font-size: 28px; margin-bottom: 5px; }
+    .category-item .name { font-size: 11px; color: #e65100; text-align: center; font-weight: bold; }
+    
+    .section-title { font-size: 18px; font-weight: bold; padding: 12px 16px 5px; color: #e65100; display: flex; align-items: center; gap: 8px; }
+    
+    .items-list { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 20px; }
+    .item-card { display: flex; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer; position: relative; transition: all 0.3s; border: 1px solid #ffe0b2; }
+    .item-card:active { box-shadow: 0 4px 16px rgba(255, 111, 0, 0.2); transform: scale(0.98); }
+    .item-card img { width: 110px; height: 110px; object-fit: cover; background: #ffe0b2; flex-shrink: 0; }
+    .item-info { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .item-price { font-size: 18px; font-weight: bold; color: #e65100; }
+    .item-title { font-size: 15px; color: #444; margin: 3px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-meta { font-size: 12px; color: #999; display: flex; justify-content: space-between; }
+    
+    .delete-btn, .sell-btn { position: absolute; top: 5px; background: #dc3545; color: white; border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 16px; cursor: pointer; display: none; z-index: 10; }
+    .sell-btn { background: #28a745; right: 38px; }
+    .delete-btn { right: 5px; }
+    .admin-mode .delete-btn, .admin-mode .sell-btn { display: flex; align-items: center; justify-content: center; }
+    
+    .add-btn { position: fixed; bottom: 20px; right: 20px; background: linear-gradient(135deg, #ff6f00, #ff8f00); color: white; width: 56px; height: 56px; border-radius: 50%; font-size: 28px; border: none; box-shadow: 0 4px 12px rgba(255, 111, 0, 0.4); cursor: pointer; z-index: 99; display: none; }
+    .admin-mode .add-btn { display: flex; align-items: center; justify-content: center; }
+    
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 200; justify-content: center; align-items: center; }
+    .modal.active { display: flex; }
+    .modal-content { background: white; border-radius: 16px; width: 90%; max-width: 400px; padding: 20px; position: relative; border: 2px solid #ffcc80; max-height: 90vh; overflow-y: auto; }
+    .modal-content h3 { margin-bottom: 15px; color: #e65100; display: flex; align-items: center; gap: 8px; }
+    .modal-content input, .modal-content select, .modal-content textarea { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
+    .modal-content button { background: linear-gradient(135deg, #ff6f00, #ff8f00); color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; font-size: 16px; cursor: pointer; font-weight: bold; }
+    .modal-content .close-btn { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #e65100; background: none; border: none; width: auto; }
+    
+    .detail-view { display: none; padding: 20px; }
+    .detail-view.active { display: block; }
+    .detail-view img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 12px; margin-bottom: 15px; border: 3px solid #ffcc80; }
+    .detail-view .back-btn { margin-bottom: 15px; background: none; border: none; color: #ff6f00; font-size: 16px; cursor: pointer; font-weight: bold; padding: 5px 10px; }
+    
+    .detail-description {
+      background: #fffaf5;
+      border: 1px solid #ffe0b2;
+      border-radius: 12px;
+      padding: 15px;
+      margin: 15px 0;
+    }
+    .detail-description h3 {
+      color: #e65100;
+      margin-bottom: 10px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .detail-description p {
+      color: #333;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    .condition-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .condition-new { background: #d4edda; color: #155724; }
+    .condition-good { background: #d1ecf1; color: #0c5460; }
+    .condition-used { background: #fff3cd; color: #856404; }
+    .defect-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0;
+    }
+    .defect-list li {
+      padding: 5px 0;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #ffe0b2;
+    }
+    .profile-avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6f00, #ffab00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 35px;
+      color: white;
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      border: 3px solid #ffcc80;
+    }
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-avatar .camera-icon {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: #ff6f00;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .profile-info { flex: 1; }
+    .profile-name { font-size: 20px; font-weight: bold; color: #333; margin-bottom: 5px; }
+    .profile-rating { display: flex; align-items: center; gap: 5px; color: #ff8f00; font-size: 14px; margin-bottom: 3px; }
+    .profile-rating .stars { color: #ffc107; }
+    .profile-verification { color: #1a73e8; font-size: 13px; display: flex; align-items: center; gap: 4px; }
+    .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .stat-card { background: #fff8e1; border-radius: 12px; padding: 12px; text-align: center; border: 1px solid #ffe0b2; }
+    .stat-card .stat-value { font-size: 22px; font-weight: bold; color: #e65100; }
+    .stat-card .stat-label { font-size: 12px; color: #999; margin-top: 3px; }
+    .profile-actions { display: flex; gap: 10px; margin-top: 15px; }
+    .profile-actions button { flex: 1; padding: 10px; border-radius: 8px; border: none; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+    .btn-edit { background: #1a73e8; color: white; }
+    .btn-share { background: white; color: #1a73e8; border: 2px solid #1a73e8 !important; }
+    .edit-name-input { width: 100%; padding: 8px; border: 2px solid #ffcc80; border-radius: 8px; font-size: 16px; margin-bottom: 5px; }
+    .save-name-btn { background: #28a745; color: white; border: none; padding: 5px 15px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+    .viewed-section { margin-top: 20px; padding-top: 15px; border-top: 1px solid #ffe0b2; }
+    .viewed-section h4 { color: #e65100; margin-bottom: 10px; display: flex; align-items: center; gap: 5px; }
+    .viewed-list { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; }
+    .viewed-item { flex-shrink: 0; width: 100px; cursor: pointer; text-align: center; transition: transform 0.2s; }
+    .viewed-item:active { transform: scale(0.95); }
+    .viewed-item img { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; background: #ffe0b2; margin-bottom: 5px; border: 2px solid #ffcc80; }
+    .viewed-item .viewed-name { font-size: 11px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .viewed-item .viewed-price { font-size: 12px; font-weight: bold; color: #e65100; }
+    .viewed-empty { text-align: center; color: #999; font-size: 14px; padding: 20px; }
+    .clear-viewed-btn { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-top: 10px; }
+    .viewed-badge { position: absolute; top: 5px; left: 5px; background: #1a73e8; color: white; font-size: 10px; padding: 2px 6px; border-radius: 10px; z-index: 5; }
+    .seller-info { background: #f0f8ff; border-radius: 12px; padding: 15px; margin: 15px 0; display: flex; align-items: center; gap: 10px; }
+    .seller-info img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+    .seller-info div { flex: 1; }
+    .seller-name { font-weight: bold; color: #333; }
+    .seller-stat { font-size: 12px; color: #999; }
+    .contact-btn { background: #28a745; color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; font-size: 16px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="summer-banner">
+    <span>🌞</span> Лето началось — живи с улыбкой! <span>🌞</span>
+  </div>
+  
+  <div class="header">
+    <div class="logo">🟠 Babito</div>
+    <div class="icons">
+      <span id="profileIcon" title="Профиль">👤</span>
+      <span id="adminIcon" title="Админ">🔑</span>
+    </div>
+  </div>
+  
+  <div class="search-bar">
+    <input type="text" id="mainSearch" placeholder="🔍 Искать на Babito...">
+  </div>
+  
+  <div class="categories" id="categoryGrid">
+    <div class="category-item" data-cat="transport"><span class="icon">🚗</span><span class="name">Транспорт</span></div>
+    <div class="category-item" data-cat="realty"><span class="icon">🏠</span><span class="name">Недвижимость</span></div>
+    <div class="category-item" data-cat="electronics"><span class="icon">📱</span><span class="name">Электроника</span></div>
+    <div class="category-item" data-cat="personal"><span class="icon">👗</span><span class="name">Личные вещи</span></div>
+    <div class="category-item" data-cat="home"><span class="icon">🛋️</span><span class="name">Для дома</span></div>
+    <div class="category-item" data-cat="hobby"><span class="icon">⚽</span><span class="name">Хобби</span></div>
+    <div class="category-item" data-cat="animals"><span class="icon">🐶</span><span class="name">Животные</span></div>
+    <div class="category-item" data-cat="services"><span class="icon">🛠️</span><span class="name">Услуги</span></div>
+  </div>
+  
+  <div class="section-title" id="listTitle">🌴 Все объявления</div>
+  <div class="items-list" id="itemsList"></div>
+  <div class="detail-view" id="detailView"></div>
+  <button class="add-btn" id="openAddModal">+</button>
+
+  <!-- Окно профиля -->
+  <div class="modal" id="profileModal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeProfile">&times;</button>
+      
+      <div class="profile-header">
+        <div class="profile-avatar" id="profileAvatar" title="Нажмите, чтобы изменить фото">
+          <span id="avatarEmoji">😎</span>
+          <div class="camera-icon">📷</div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-name" id="profileNameDisplay">Продавец</div>
+          <div class="profile-rating">
+            <span class="stars">⭐⭐⭐⭐⭐</span>
+            <span>5.0</span>
+          </div>
+          <div class="profile-verification">
+            <span>✓</span> Документы проверены
+          </div>
+        </div>
+      </div>
+      
+      <div class="profile-stats">
+        <div class="stat-card">
+          <div class="stat-value" id="activeCount">0</div>
+          <div class="stat-label">Активных объявлений</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="soldCount">0</div>
+          <div class="stat-label">Продано товаров</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="viewedTotalCount">0</div>
+          <div class="stat-label">Просмотрено всего</div>
+        </div>
+      </div>
+      
+      <p style="color:#999; font-size:14px; margin-bottom: 10px;">📅 На Babito с июля 2024</p>
+      <p style="color:#999; font-size:14px; margin-bottom: 15px;">📍 Россия</p>
+      
+      <div class="profile-actions">
+        <button class="btn-edit" id="editProfileBtn">✏️ Редактировать</button>
+        <button class="btn-share">📤 Поделиться</button>
+      </div>
+      
+      <div id="editNameSection" style="display:none; margin-top: 15px;">
+        <input type="text" class="edit-name-input" id="editNameInput" placeholder="Введите имя">
+        <button class="save-name-btn" id="saveNameBtn">Сохранить</button>
+      </div>
+      
+      <div class="viewed-section">
+        <h4>👁️ Недавно просмотренные</h4>
+        <div class="viewed-list" id="viewedList"></div>
+        <div style="text-align: center;">
+          <button class="clear-viewed-btn" id="clearViewedBtn">🗑️ Очистить историю</button>
+        </div>
+      </div>
+      
+      <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+    </div>
+  </div>
+
+  <!-- Окно добавления -->
+  <div class="modal" id="addModal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeModal">&times;</button>
+      <h3>🌞 Подать объявление</h3>
+      <input type="text" id="addName" placeholder="Название товара">
+      <select id="addCategory">
+        <option value="transport">🚗 Транспорт</option>
+        <option value="realty">🏠 Недвижимость</option>
+        <option value="electronics">📱 Электроника</option>
+        <option value="personal">👗 Личные вещи</option>
+        <option value="home">🛋️ Для дома</option>
+        <option value="hobby">⚽ Хобби</option>
+        <option value="animals">🐶 Животные</option>
+        <option value="services">🛠️ Услуги</option>
+      </select>
+      <input type="number" id="addPrice" placeholder="Цена (₽)">
+      <input type="text" id="addCity" placeholder="Город">
+      <select id="addCondition">
+        <option value="new">🟢 Новый</option>
+        <option value="good">🔵 Хорошее</option>
+        <option value="used">🟡 Б/у</option>
+      </select>
+      <input type="text" id="addImage" placeholder="Ссылка на фото">
+      <textarea id="addDesc" rows="4" placeholder="Подробное описание товара, состояние, дефекты..."></textarea>
+      <button id="saveItemBtn">Добавить</button>
+    </div>
+  </div>
+
+  <!-- Окно входа в админку -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeLogin">&times;</button>
+      <h3>🔑 Вход для админа</h3>
+      <input type="password" id="adminPassword" placeholder="Пароль">
+      <button id="loginConfirm">Войти</button>
+      <p style="color:red;display:none;" id="loginError">Неверный пароль</p>
+    </div>
+  </div>
+
+<script>
+  // ============ КЛЮЧИ ДЛЯ ХРАНЕНИЯ ============
+  const itemsKey = 'babitoItems';
+  const salesKey = 'babitoSales';
+  const profileKey = 'babitoProfile';
+  const viewedKey = 'babitoViewed';
+  
+  // ============ ЗАГРУЗКА ДАННЫХ ============
+  let profile = JSON.parse(localStorage.getItem(profileKey)) || {
+    name: 'Продавец',
+    avatar: '',
+    rating: 5.0,
+    memberSince: 'июль 2024',
+    location: 'Россия'
+  };
+  
+  let items = JSON.parse(localStorage.getItem(itemsKey)) || [
+    { 
+      id:1, 
+      name:"iPhone 13 Pro 128GB", 
+      category:"electronics", 
+      price:65000, 
+      city:"Москва", 
+      date:"сегодня 12:30", 
+      image:"https://via.placeholder.com/300x200/ff6f00/white?text=iPhone+13+Pro", 
+      condition: "good",
+      desc: "📱 Продаю iPhone 13 Pro в отличном состоянии, 128 ГБ, цвет графитовый.\n\n✅ Характеристики:\n• Экран: 6.1\" Super Retina XDR\n• Процессор: A15 Bionic\n• Память: 128 ГБ\n• Face ID работает\n• Оригинальная коробка и зарядка в комплекте\n\n⚠️ Дефекты:\n• Маленькая царапина на экране (почти незаметная)\n• Аккумулятор 87% (хватает на весь день)\n\n📦 Причина продажи: купил новый iPhone 15.\n\n🏷️ Торг уместен при осмотре."
+    },
+    { 
+      id:2, 
+      name:"Двухкомнатная квартира в центре", 
+      category:"realty", 
+      price:8500000, 
+      city:"Санкт-Петербург", 
+      date:"вчера 18:15", 
+      image:"https://via.placeholder.com/300x200/ff8f00/white?text=Квартира", 
+      condition: "good",
+      desc: "🏠 Продаётся просторная 2-комнатная квартира в историческом центре города.\n\n✅ Характеристики:\n• Общая площадь: 65 м²\n• Комнаты: 2 изолированные\n• Этаж: 3 из 5\n• Санузел раздельный\n• Балкон застеклённый\n• Окна во двор\n\n⚠️ Состояние:\n• Косметический ремонт сделан 3 года назад\n• Сантехника и проводка менялись 5 лет назад\n• В ванной нужно обновить плитку (есть небольшие сколы)\n\n📦 Документы готовы к сделке, один собственник.\n\n🏷️ Торг возможен."
+    },
+    { 
+      id:3, 
+      name:"Горный велосипед GT Avalanche", 
+      category:"hobby", 
+      price:25000, 
+      city:"Казань", 
+      date:"2 дня назад", 
+      image:"https://via.placeholder.com/300x200/ffab00/white?text=Велосипед+GT", 
+      condition: "used",
+      desc: "🚲 Продаю горный велосипед GT Avalanche 27.5\", покупал для активного отдыха.\n\n✅ Характеристики:\n• Рама: алюминий, размер L\n• Колёса: 27.5 дюймов\n• Скорости: 27 (Shimano Deore)\n• Тормоза: дисковые гидравлические\n• Вилка: SR Suntour с блокировкой\n\n⚠️ Дефекты:\n• Царапины на раме (от веток)\n• Задняя покрышка изношена на 70%\n• Передний переключатель иногда заедает (нужна настройка)\n• Седло потёртое\n\n📦 Продаю с насосом и запасной камерой.\n\n🏷️ Отдам за 22 000 при быстрой продаже."
+    },
+    { 
+      id:4, 
+      name:"Кресло IKEA STRANDMON", 
+      category:"home", 
+      price:4500, 
+      city:"Екатеринбург", 
+      date:"3 дня назад", 
+      image:"https://via.placeholder.com/300x200/e65100/white?text=Кресло+IKEA", 
+      condition: "used",
+      desc: "🪑 Уютное кресло IKEA STRANDMON, цвет тёмно-синий. Идеально для чтения и отдыха.\n\n✅ Характеристики:\n• Обивка: плотная ткань\n• Наполнитель: пенополиуретан\n• Подголовник высокий\n• Деревянные ножки (бук)\n• Размеры: 82×96×101 см\n\n⚠️ Состояние:\n• Небольшое пятно на подлокотнике (кофе)\n• Лёгкие потёртости на сиденье\n• Чехол съёмный (можно стирать)\n• В остальном — отличное состояние, не продавленное\n\n📦 Переезжаем, поэтому продаём. Сами забирали новым из IKEA.\n\n🏷️ Без торга."
+    }
+  ];
+
+  let salesCount = parseInt(localStorage.getItem(salesKey)) || 0;
+  let viewedHistory = JSON.parse(localStorage.getItem(viewedKey)) || [];
+  let currentFilter = 'all';
+  let isAdmin = false;
+
+  // ============ ЭЛЕМЕНТЫ ============
+  const itemsList = document.getElementById('itemsList');
+  const detailView = document.getElementById('detailView');
+  const addModal = document.getElementById('addModal');
+  const loginModal = document.getElementById('loginModal');
+  const profileModal = document.getElementById('profileModal');
+  const listTitle = document.getElementById('listTitle');
+
+  // ============ СОХРАНЕНИЕ ============
+  function saveItems() { localStorage.setItem(itemsKey, JSON.stringify(items)); }
+  function saveSales() { localStorage.setItem(salesKey, salesCount); }
+  function saveProfile() { localStorage.setItem(profileKey, JSON.stringify(profile)); }
+  function saveViewed() { localStorage.setItem(viewedKey, JSON.stringify(viewedHistory)); }
+
+  function addToViewed(item) {
+    viewedHistory = viewedHistory.filter(v => v.id !== item.id);
+    viewedHistory.unshift({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      image: item.image,
+      date: new Date().toLocaleString('ru-RU', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' })
+    });
+    if (viewedHistory.length > 20) viewedHistory = viewedHistory.slice(0, 20);
+    saveViewed();
+  }
+
+  function updateProfileModal() {
+    document.getElementById('activeCount').textContent = items.length;
+    document.getElementById('soldCount').textContent = salesCount;
+    document.getElementById('profileNameDisplay').textContent = profile.name;
+    document.getElementById('viewedTotalCount').textContent = viewedHistory.length;
+    
+    const avatarEl = document.getElementById('profileAvatar');
+    const emojiEl = document.getElementById('avatarEmoji');
+    
+    if (profile.avatar) {
+      let existingImg = avatarEl.querySelector('img');
+      if (!existingImg) {
+        existingImg = document.createElement('img');
+        existingImg.style.width = '100%';
+        existingImg.style.height = '100%';
+        existingImg.style.objectFit = 'cover';
+        avatarEl.insertBefore(existingImg, emojiEl);
+      }
+      existingImg.src = profile.avatar;
+      emojiEl.style.display = 'none';
+    } else {
+      const existingImg = avatarEl.querySelector('img');
+      if (existingImg) existingImg.remove();
+      emojiEl.style.display = 'block';
+    }
+    
+    renderViewedList();
+  }
+  
+  function renderViewedList() {
+    const viewedList = document.getElementById('viewedList');
+    if (viewedHistory.length === 0) {
+      viewedList.innerHTML = '<div class="viewed-empty">👀 Вы пока ничего не смотрели</div>';
+      return;
+    }
+    viewedList.innerHTML = viewedHistory.slice(0, 10).map(item => `
+      <div class="viewed-item" data-id="${item.id}" onclick="viewFromHistory(${item.id})">
+        <img src="${item.image || 'https://via.placeholder.com/300x200/ffe0b2/e65100?text=Нет+фото'}" alt="">
+        <div class="viewed-name">${item.name}</div>
+        <div class="viewed-price">${item.price.toLocaleString()} ₽</div>
+      </div>
+    `).join('');
+  }
+  
+  window.viewFromHistory = function(id) {
+    profileModal.classList.remove('active');
+    const item = items.find(i => i.id === id);
+    if (item) {
+      showDetail(id);
+    } else {
+      alert('Это объявление больше не активно');
+      viewedHistory = viewedHistory.filter(v => v.id !== id);
+      saveViewed();
+      updateProfileModal();
+    }
+  };
+
+  function getConditionBadge(condition) {
+    switch(condition) {
+      case 'new': return '<span class="condition-badge condition-new">🟢 Новый</span>';
+      case 'good': return '<span class="condition-badge condition-good">🔵 Хорошее</span>';
+      case 'used': return '<span class="condition-badge condition-used">🟡 Б/у</span>';
+      default: return '<span class="condition-badge condition-good">🔵 Хорошее</span>';
+    }
+  }
+
+  function renderList() {
+    let filtered = items;
+    if (currentFilter !== 'all') filtered = items.filter(i => i.category === currentFilter);
+    const searchText = document.getElementById('mainSearch').value.toLowerCase();
+    if (searchText) filtered = filtered.filter(i => i.name.toLowerCase().includes(searchText));
+    
+    if (filtered.length === 0) {
+      itemsList.innerHTML = '<div style="text-align:center;padding:40px;color:#e65100;font-size:18px;">🌴 Ничего не найдено<br><span style="font-size:14px;">Попробуйте другие ключевые слова</span></div>';
+      return;
+    }
+    itemsList.innerHTML = filtered.map(item => {
+      const isViewed = viewedHistory.some(v => v.id === item.id);
+      return `
+        <div class="item-card" data-id="${item.id}">
+          ${isViewed ? '<div class="viewed-badge">👁️</div>' : ''}
+          <img src="${item.image || 'https://via.placeholder.com/300x200/ffe0b2/e65100?text=Нет+фото'}" alt="">
+          <div class="item-info">
+            <div class="item-price">${item.price.toLocaleString()} ₽</div>
+            <div class="item-title">${item.name}</div>
+            <div class="item-meta"><span>📍 ${item.city}</span><span>🕐 ${item.date}</span></div>
+          </div>
+          ${isAdmin ? `
+            <button class="sell-btn" data-id="${item.id}">💰</button>
+            <button class="delete-btn" data-id="${item.id}">✕</button>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+
+    document.querySelectorAll('.item-card').forEach(card => {
+      card.addEventListener('click', function(e) {
+        if (e.target.classList.contains('delete-btn') || e.target.classList.contains('sell-btn')) return;
+        showDetail(parseInt(this.dataset.id));
+      });
+    });
+
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const id = parseInt(this.dataset.id);
+        items = items.filter(i => i.id !== id);
+        viewedHistory = viewedHistory.filter(v => v.id !== id);
+        saveViewed();
+        saveItems();
+        renderList();
+        updateProfileModal();
+      });
+    });
+
+    document.querySelectorAll('.sell-btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const id = parseInt(this.dataset.id);
+        items = items.filter(i => i.id !== id);
+        viewedHistory = viewedHistory.filter(v => v.id !== id);
+        saveViewed();
+        salesCount++;
+        saveItems();
+        saveSales();
+        renderList();
+        updateProfileModal();
+      });
+    });
+  }
+
+  function showDetail(id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    
+    addToViewed(item);
+    
+    detailView.innerHTML = `
+      <button class="back-btn" onclick="hideDetail()">← Назад</button>
+      <img src="${item.image || 'https://via.placeholder.com/300x200/ffe0b2/e65100?text=Нет+фото'}" alt="">
+      <h2 style="color:#333; margin: 10px 0;">${item.name}</h2>
+      <p style="font-size:28px;font-weight:bold;color:#e65100;">${item.price.toLocaleString()} ₽</p>
+      <p style="color:#999;margin:5px 0;">📍 ${item.city} · 🕐 ${item.date}</p>
+      
+      <div class="detail-description">
+        <h3>📋 Описание товара</h3>
+        ${getConditionBadge(item.condition || 'good')}
+        <p style="white-space: pre-line;">${item.desc || 'Описание отсутствует'}</p>
+      </div>
+      
+      <div class="seller-info">
+        <div class="profile-avatar" style="width:50px;height:50px;font-size:20px;border:2px solid #ffcc80;">
+          ${profile.avatar ? `<img src="${profile.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : '<span>😎</span>'}
+        </div>
+        <div>
+          <div class="seller-name">${profile.name}</div>
+          <div class="seller-stat">⭐ 5.0 · На Babito с ${profile.memberSince}</div>
+          <div class="seller-stat">📦 ${salesCount} продаж · 📍 ${profile.location}</div>
+        </div>
+      </div>
+      
+      <button class="contact-btn" onclick="alert('📞 Позвоните продавцу: +7 (999) 123-45-67')">📞 Показать телефон</button>
+    `;
+    
+    detailView.classList.add('active');
+    itemsList.style.display = 'none';
+    document.querySelector('.categories').style.display = 'none';
+    listTitle.style.display = 'none';
+    document.querySelector('.search-bar').style.display = 'none';
+    if (isAdmin) document.querySelector('.add-btn').style.display = 'none';
+    
+    renderList();
+    updateProfileModal();
+  }
+
+  window.hideDetail = function() {
+    detailView.classList.remove('active');
+    detailView.innerHTML = '';
+    itemsList.style.display = 'flex';
+    document.querySelector('.categories').style.display = 'grid';
+    listTitle.style.display = 'flex';
+    document.querySelector('.search-bar').style.display = 'block';
+    if (isAdmin) document.querySelector('.add-btn').style.display = 'flex';
+    renderList();
+  };
+
+  // ============ ОБРАБОТЧИКИ ============
+  document.querySelectorAll('.category-item').forEach(cat => {
+    cat.addEventListener('click', function() {
+      currentFilter = this.dataset.cat;
+      listTitle.textContent = '🌴 ' + this.querySelector('.name').textContent;
+      renderList();
+    });
+  });
+
+  document.getElementById('mainSearch').addEventListener('input', renderList);
+
+  // Профиль
+  document.getElementById('profileIcon').addEventListener('click', function() {
+    updateProfileModal();
+    profileModal.classList.add('active');
+  });
+  document.getElementById('closeProfile').addEventListener('click', function() {
+    profileModal.classList.remove('active');
+  });
+
+  [profileModal, addModal, loginModal].forEach(modal => {
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) modal.classList.remove('active');
+    });
+  });
+
+  // Редактирование имени
+  document.getElementById('editProfileBtn').addEventListener('click', function() {
+    const section = document.getElementById('editNameSection');
+    section.style.display = section.style.display === 'none' ? 'block' : 'none';
+    document.getElementById('editNameInput').value = profile.name;
+  });
+  
+  document.getElementById('saveNameBtn').addEventListener('click', function() {
+    const newName = document.getElementById('editNameInput').value.trim();
+    if (newName) {
+      profile.name = newName;
+      saveProfile();
+      updateProfileModal();
+      document.getElementById('editNameSection').style.display = 'none';
+    }
+  });
+
+  // Загрузка аватарки
+  document.getElementById('profileAvatar').addEventListener('click', function() {
+    document.getElementById('avatarInput').click();
+  });
+  
+  document.getElementById('avatarInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        profile.avatar = event.target.result;
+        saveProfile();
+        updateProfileModal();
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+  
+  // Очистка истории просмотров
+  document.getElementById('clearViewedBtn').addEventListener('click', function() {
+    if (confirm('Удалить всю историю просмотров?')) {
+      viewedHistory = [];
+      saveViewed();
+      updateProfileModal();
+      renderList();
+    }
+  });
+
+  // Админ
+  document.getElementById('adminIcon').addEventListener('click', function() {
+    if (isAdmin) {
+      isAdmin = false;
+      document.body.classList.remove('admin-mode');
+      document.querySelector('.add-btn').style.display = 'none';
+      renderList();
+    } else {
+      loginModal.classList.add('active');
+    }
+  });
+  document.getElementById('closeLogin').addEventListener('click', function() {
+    loginModal.classList.remove('active');
+  });
+  document.getElementById('loginConfirm').addEventListener('click', function() {
+    if (document.getElementById('adminPassword').value === 'admin') {
+      isAdmin = true;
+      document.body.classList.add('admin-mode');
+      document.querySelector('.add-btn').style.display = 'flex';
+      loginModal.classList.remove('active');
+      document.getElementById('adminPassword').value = '';
+      document.getElementById('loginError').style.display = 'none';
+      renderList();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  });
+
+  // Добавление товара
+  document.getElementById('openAddModal').addEventListener('click', function() {
+    addModal.classList.add('active');
+  });
+  document.getElementById('closeModal').addEventListener('click', function() {
+    addModal.classList.remove('active');
+  });
+  document.getElementById('saveItemBtn').addEventListener('click', function() {
+    const name = document.getElementById('addName').value.trim();
+    const category = document.getElementById('addCategory').value;
+    const price = parseInt(document.getElementById('addPrice').value);
+    const city = document.getElementById('addCity').value.trim() || 'Город не указан';
+    const condition = document.getElementById('addCondition').value;
+    const image = document.getElementById('addImage').value.trim();
+    const desc = document.getElementById('addDesc').value.trim();
+    if (!name || isNaN(price) || price <= 0) return alert('Введите название и цену');
+    const newId = items.length > 0 ? Math.max(...items.map(i => i.id)) + 1 : 1;
+    items.push({
+      id: newId, name, category, price, city, condition,
+      date: new Date().toLocaleDateString('ru-RU', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }),
+      image, desc
+    });
+    saveItems();
+    renderList();
+    updateProfileModal();
+    addModal.classList.remove('active');
+    document.getElementById('addName').value = '';
+    document.getElementById('addPrice').value = '';
+    document.getElementById('addCity').value = '';
+    document.getElementById('addImage').value = '';
+    document.getElementById('addDesc').value = '';
+  });
+
+  // Первый рендер
+  renderList();
+  updateProfileModal();
+</script>
+</body>
+</html>
